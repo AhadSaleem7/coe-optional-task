@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: peoplepulse
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: cd peoplepulse-react-client && npm ci --include=dev && npm run build && cd ../peoplepulse-express-server && npm ci --include=dev && npm run build
+    startCommand: cd peoplepulse-express-server && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # The client is served from the same Express origin, so allow all origins
+      # for this demo (no cookies/auth). Restrict to the Render URL if preferred.
+      - key: CLIENT_ORIGIN
+        value: "*"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: MONGODB_DB_NAME
+        value: peoplepulse
+      - key: EMBEDDING_MODEL
+        value: Xenova/all-MiniLM-L6-v2
+      - key: EMBEDDING_CACHE_DIR
+        value: .cache/transformers
+      - key: MAX_AGENT_STEPS
+        value: "5"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
